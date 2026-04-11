@@ -1,0 +1,33 @@
+config:
+  target: "https://httpbin.org/"
+  phases: 
+    - duration: 1
+      arrivalRate: 2
+      name: GoIT Performance Test   # optional
+  plugins:
+    ensure:
+      thresholds:
+        - http.response_time.max: 1500
+        - http.response_time.2xx.p99: 600
+      conditions:
+        - expression: http.responses == 2
+        - expression: vusers.failed == 0
+        - expression: http.response_time.max <1000 and http.response_time.2xx.p95 <500
+scenarios:
+  - name: Create Account
+    flow:
+      - post:
+          url: "{{target}}post"  
+          json:
+            username: "GoIT"
+            password: "12345"
+          headers:
+            content-type: "application/json"
+          capture: 
+            - json: "$.json"
+              as: "response_body"
+            - json: "$.headers.Host"
+              as: "Host"
+      - log: "Response Body : {{response_body}}"
+      - log: "Host : {{Host}}"
+  

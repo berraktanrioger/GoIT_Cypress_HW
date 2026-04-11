@@ -1,0 +1,51 @@
+config:
+  target: "https://httpbin.org/"
+  phases:
+    - duration: 60
+      arrivalRate: 1
+      name: Isinma
+    - duration: 120
+      arrivalRate: 5
+      name: Sabit yük
+  defaults:
+    headers:
+      apikey: df11c110-34ea-11f1-8898-d1bca07ba8ac
+  plugins:
+    ensure:
+      thresholds:
+        - http.response_time.2xx.p95: 600
+        - http.response_time.2xx.p99: 900
+      conditions:
+        - expression: vusers.failed == 0
+  payload:
+    path: "hw5_data.csv"
+    fields:
+      - "q"
+      - "custom_id"
+      - "product_id"
+    order: sequence
+    loop: true
+scenarios:
+  - name: "batches"
+    flow:
+      - get:
+          url: "{{target}}get"
+      - post: 
+          url: "{{target}}post"
+          json:
+            webhook_url: "https://webhook.site/961c5ccb-4aae-400c-b9a9-631791fc056a"
+            name: "tripadvisor"
+            jobs: 
+              - q: "{{ q }}"
+                custom_id: "{{ custom_id }}"
+              - product_id: "{{ product_id }}"
+                custom_id: "{{ custom_id }}"
+                type: "shopping"
+          capture: 
+            - json: "$.json"
+              as: "response_body"
+      - log: "Response Body :  {{response_body}}"
+          
+
+        
+
